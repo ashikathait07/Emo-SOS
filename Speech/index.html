@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Speech Emotion & Sentiment Detector</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 40px;
+      background: #eef2f3;
+    }
+    h1 {
+      color: #333;
+    }
+    #transcript {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      font-size: 18px;
+      min-height: 60px;
+    }
+    #sentiment {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    button {
+      padding: 12px 20px;
+      margin: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    #startBtn {
+      background: #4CAF50;
+      color: white;
+    }
+    #stopBtn {
+      background: #f44336;
+      color: white;
+    }
+    button:hover {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎤 Speech Emotion & Sentiment Detector</h1>
+  
+  <button id="startBtn">Start Recording</button>
+  <button id="stopBtn">Stop Recording</button>
+  
+  <div id="transcript">Transcript will appear here...</div>
+  <div id="sentiment">Sentiment: N/A</div>
+
+  <script>
+    let recognition;
+    let isRecording = false;
+
+    // Check if browser supports Web Speech API
+    if ('webkitSpeechRecognition' in window) {
+      recognition = new webkitSpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = "en-US";
+
+      // Capture speech result
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        document.getElementById("transcript").innerText = transcript;
+
+        // Run sentiment analysis
+        let sentiment = analyzeSentiment(transcript);
+        document.getElementById("sentiment").innerText = "Sentiment: " + sentiment;
+      };
+
+      recognition.onerror = (event) => {
+        console.error("Speech recognition error:", event.error);
+      };
+    } else {
+      alert("Your browser does not support Web Speech API. Try Chrome or Edge.");
+    }
+
+    // Start recording
+    document.getElementById("startBtn").onclick = () => {
+      if (!isRecording) {
+        recognition.start();
+        isRecording = true;
+      }
+    };
+
+    // Stop recording
+    document.getElementById("stopBtn").onclick = () => {
+      if (isRecording) {
+        recognition.stop();
+        isRecording = false;
+      }
+    };
+
+    // Enhanced sentiment analyzer
+    function analyzeSentiment(text) {
+      text = text.toLowerCase();
+
+      const positiveWords = ["happy", "great", "good", "awesome", "love", "excellent"];
+      const negativeWords = ["sad", "bad", "terrible", "upset", "depressed","kill"];
+      const angryWords = ["angry", "mad", "furious", "rage", "irritated", "annoyed"];
+      const stressWords = ["stress", "stressed", "pressure", "overwhelmed", "tense"];
+      const panicWords = ["panic", "scared", "fear", "afraid", "nervous", "shaking","help"];
+
+      if (panicWords.some(word => text.includes(word))) return "😱 Panic Emotion";
+      if (stressWords.some(word => text.includes(word))) return "😰 Stress Emotion";
+      if (angryWords.some(word => text.includes(word))) return "😡 Angry Emotion";
+      
+      let score = 0;
+      positiveWords.forEach(word => { if (text.includes(word)) score++; });
+      negativeWords.forEach(word => { if (text.includes(word)) score--; });
+
+      if (score > 0) return "😊 Positive Emotion";
+      else if (score < 0) return "😔 Negative Emotion";
+      else return "😐 Neutral Emotion";
+    }
+  </script>
+</body>
+</html>
